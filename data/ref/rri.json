@@ -1,0 +1,583 @@
+{
+  "schema": 1,
+  "seed": 20261016,
+  "osm_base": "2026-12-28T20:36:08Z",
+  "scorer": "js/route.js scoreRoute (js/score.js G/C/V/Q/N/T/H); committed inputs only: T = 1.3 \"traffic count unknown\" and M = 1 \"HIN coverage unknown\" on every piece (PBOT/Metro rows are not in this repo)",
+  "rule": "R50 = median RRI (risk points per km) of successful routes per mode; 0-100 shown only when >= 20 succeed",
+  "licence": "ODbL-1.0",
+  "attribution": "© OpenStreetMap contributors, ODbL 1.0 (https://www.openstreetmap.org/copyright); routes: OSRM on routing.openstreetmap.de (FOSSGIS)",
+  "modes": {
+    "walk": {
+      "n_drawn": 30,
+      "n_success": 30,
+      "r50": 3.145713,
+      "show_score": true,
+      "reasons": {
+        "http_error": 0,
+        "no_route": 0,
+        "car_route": 0,
+        "empty_geometry": 0,
+        "missing_file": 0
+      },
+      "line": null,
+      "routes": [
+        {
+          "way_id": 5529815,
+          "ok": true,
+          "route_m": 2178.4,
+          "rri": 2.800169,
+          "n_stretches": 25,
+          "n_crossings": 15,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 119415819,
+          "ok": true,
+          "route_m": 1148.7,
+          "rri": 1.228329,
+          "n_stretches": 11,
+          "n_crossings": 3,
+          "confidence": "High"
+        },
+        {
+          "way_id": 5518447,
+          "ok": true,
+          "route_m": 2337.6,
+          "rri": 2.84485,
+          "n_stretches": 24,
+          "n_crossings": 15,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 5529865,
+          "ok": true,
+          "route_m": 2340.8,
+          "rri": 4.059365,
+          "n_stretches": 30,
+          "n_crossings": 23,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5532806,
+          "ok": true,
+          "route_m": 1805.4,
+          "rri": 3.658997,
+          "n_stretches": 26,
+          "n_crossings": 18,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5542369,
+          "ok": true,
+          "route_m": 2552.9,
+          "rri": 4.03271,
+          "n_stretches": 36,
+          "n_crossings": 25,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 119415800,
+          "ok": true,
+          "route_m": 1278.4,
+          "rri": 5.033657,
+          "n_stretches": 12,
+          "n_crossings": 12,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 408070363,
+          "ok": true,
+          "route_m": 762.7,
+          "rri": 2.698274,
+          "n_stretches": 17,
+          "n_crossings": 6,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5542735,
+          "ok": true,
+          "route_m": 2439.2,
+          "rri": 4.111529,
+          "n_stretches": 31,
+          "n_crossings": 27,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 220548947,
+          "ok": true,
+          "route_m": 2842.2,
+          "rri": 1.929163,
+          "n_stretches": 28,
+          "n_crossings": 11,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 408421907,
+          "ok": true,
+          "route_m": 1506.4,
+          "rri": 3.607324,
+          "n_stretches": 27,
+          "n_crossings": 14,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5520192,
+          "ok": true,
+          "route_m": 596.6,
+          "rri": 2.063492,
+          "n_stretches": 8,
+          "n_crossings": 3,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 158921059,
+          "ok": true,
+          "route_m": 485.9,
+          "rri": 4.136601,
+          "n_stretches": 7,
+          "n_crossings": 5,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 117160527,
+          "ok": true,
+          "route_m": 1578,
+          "rri": 3.151484,
+          "n_stretches": 23,
+          "n_crossings": 14,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 408438903,
+          "ok": true,
+          "route_m": 2322,
+          "rri": 1.909975,
+          "n_stretches": 28,
+          "n_crossings": 10,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 117149894,
+          "ok": true,
+          "route_m": 909.9,
+          "rri": 3.139942,
+          "n_stretches": 11,
+          "n_crossings": 7,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5530447,
+          "ok": true,
+          "route_m": 1346.5,
+          "rri": 0.58227,
+          "n_stretches": 14,
+          "n_crossings": 2,
+          "confidence": "High"
+        },
+        {
+          "way_id": 5531630,
+          "ok": true,
+          "route_m": 2485.7,
+          "rri": 3.275141,
+          "n_stretches": 36,
+          "n_crossings": 20,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 1090951605,
+          "ok": true,
+          "route_m": 881.2,
+          "rri": 3.570042,
+          "n_stretches": 11,
+          "n_crossings": 8,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 408421900,
+          "ok": true,
+          "route_m": 1468.6,
+          "rri": 3.676337,
+          "n_stretches": 26,
+          "n_crossings": 14,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5530201,
+          "ok": true,
+          "route_m": 1944.7,
+          "rri": 2.514534,
+          "n_stretches": 23,
+          "n_crossings": 12,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 408058798,
+          "ok": true,
+          "route_m": 2187.1,
+          "rri": 2.699048,
+          "n_stretches": 33,
+          "n_crossings": 14,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 5532601,
+          "ok": true,
+          "route_m": 2312,
+          "rri": 3.741334,
+          "n_stretches": 30,
+          "n_crossings": 23,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5532611,
+          "ok": true,
+          "route_m": 2070,
+          "rri": 2.586483,
+          "n_stretches": 26,
+          "n_crossings": 12,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 5525544,
+          "ok": true,
+          "route_m": 2574.9,
+          "rri": 3.840168,
+          "n_stretches": 31,
+          "n_crossings": 26,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 117160510,
+          "ok": true,
+          "route_m": 1532.9,
+          "rri": 3.76749,
+          "n_stretches": 22,
+          "n_crossings": 16,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 408431227,
+          "ok": true,
+          "route_m": 1332.3,
+          "rri": 2.666812,
+          "n_stretches": 23,
+          "n_crossings": 9,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 5532810,
+          "ok": true,
+          "route_m": 2952.7,
+          "rri": 1.724889,
+          "n_stretches": 31,
+          "n_crossings": 10,
+          "confidence": "High"
+        },
+        {
+          "way_id": 5529677,
+          "ok": true,
+          "route_m": 2334.7,
+          "rri": 2.291506,
+          "n_stretches": 19,
+          "n_crossings": 14,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 5541774,
+          "ok": true,
+          "route_m": 2592.1,
+          "rri": 3.747554,
+          "n_stretches": 36,
+          "n_crossings": 24,
+          "confidence": "Low"
+        }
+      ]
+    },
+    "bike": {
+      "n_drawn": 30,
+      "n_success": 30,
+      "r50": 3.711511,
+      "show_score": true,
+      "reasons": {
+        "http_error": 0,
+        "no_route": 0,
+        "car_route": 0,
+        "empty_geometry": 0,
+        "missing_file": 0
+      },
+      "line": null,
+      "routes": [
+        {
+          "way_id": 5529815,
+          "ok": true,
+          "route_m": 2214.4,
+          "rri": 3.988028,
+          "n_stretches": 23,
+          "n_crossings": 26,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 119415819,
+          "ok": true,
+          "route_m": 1185.8,
+          "rri": 2.040044,
+          "n_stretches": 12,
+          "n_crossings": 7,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 5518447,
+          "ok": true,
+          "route_m": 2346.9,
+          "rri": 2.922519,
+          "n_stretches": 18,
+          "n_crossings": 16,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 5529865,
+          "ok": true,
+          "route_m": 2304.9,
+          "rri": 3.711205,
+          "n_stretches": 34,
+          "n_crossings": 25,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5532806,
+          "ok": true,
+          "route_m": 1822.9,
+          "rri": 3.818656,
+          "n_stretches": 18,
+          "n_crossings": 19,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5542369,
+          "ok": true,
+          "route_m": 2904.9,
+          "rri": 4.543327,
+          "n_stretches": 26,
+          "n_crossings": 30,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 119415800,
+          "ok": true,
+          "route_m": 1347,
+          "rri": 3.521029,
+          "n_stretches": 13,
+          "n_crossings": 12,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 408070363,
+          "ok": true,
+          "route_m": 797.4,
+          "rri": 3.20308,
+          "n_stretches": 12,
+          "n_crossings": 6,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5542735,
+          "ok": true,
+          "route_m": 2476.5,
+          "rri": 4.17032,
+          "n_stretches": 26,
+          "n_crossings": 28,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 220548947,
+          "ok": true,
+          "route_m": 3100.9,
+          "rri": 4.435869,
+          "n_stretches": 30,
+          "n_crossings": 38,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 408421907,
+          "ok": true,
+          "route_m": 1548.8,
+          "rri": 4.065038,
+          "n_stretches": 24,
+          "n_crossings": 17,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5520192,
+          "ok": true,
+          "route_m": 634.3,
+          "rri": 1.578191,
+          "n_stretches": 7,
+          "n_crossings": 3,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 158921059,
+          "ok": true,
+          "route_m": 507.6,
+          "rri": 3.983642,
+          "n_stretches": 7,
+          "n_crossings": 5,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 117160527,
+          "ok": true,
+          "route_m": 1595.5,
+          "rri": 3.339462,
+          "n_stretches": 15,
+          "n_crossings": 15,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 408438903,
+          "ok": true,
+          "route_m": 2289,
+          "rri": 3.772354,
+          "n_stretches": 29,
+          "n_crossings": 23,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 117149894,
+          "ok": true,
+          "route_m": 931.6,
+          "rri": 3.079784,
+          "n_stretches": 11,
+          "n_crossings": 7,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5530447,
+          "ok": true,
+          "route_m": 1397.3,
+          "rri": 3.186918,
+          "n_stretches": 16,
+          "n_crossings": 12,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5531630,
+          "ok": true,
+          "route_m": 2534.2,
+          "rri": 4.069881,
+          "n_stretches": 27,
+          "n_crossings": 27,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 1090951605,
+          "ok": true,
+          "route_m": 865.3,
+          "rri": 3.595117,
+          "n_stretches": 7,
+          "n_crossings": 8,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 408421900,
+          "ok": true,
+          "route_m": 1511,
+          "rri": 4.143563,
+          "n_stretches": 23,
+          "n_crossings": 17,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5530201,
+          "ok": true,
+          "route_m": 1954.1,
+          "rri": 2.609405,
+          "n_stretches": 17,
+          "n_crossings": 13,
+          "confidence": "Medium"
+        },
+        {
+          "way_id": 408058798,
+          "ok": true,
+          "route_m": 2276.8,
+          "rri": 3.711818,
+          "n_stretches": 28,
+          "n_crossings": 19,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5532601,
+          "ok": true,
+          "route_m": 2329.1,
+          "rri": 3.858201,
+          "n_stretches": 21,
+          "n_crossings": 24,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5532611,
+          "ok": true,
+          "route_m": 2091.4,
+          "rri": 3.38963,
+          "n_stretches": 28,
+          "n_crossings": 17,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5525544,
+          "ok": true,
+          "route_m": 2596.3,
+          "rri": 4.319553,
+          "n_stretches": 22,
+          "n_crossings": 30,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 117160510,
+          "ok": true,
+          "route_m": 1550.3,
+          "rri": 3.953995,
+          "n_stretches": 14,
+          "n_crossings": 17,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 408431227,
+          "ok": true,
+          "route_m": 1374.7,
+          "rri": 3.211518,
+          "n_stretches": 20,
+          "n_crossings": 12,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5532810,
+          "ok": true,
+          "route_m": 3125.7,
+          "rri": 4.530192,
+          "n_stretches": 29,
+          "n_crossings": 39,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5529677,
+          "ok": true,
+          "route_m": 2456.8,
+          "rri": 3.380819,
+          "n_stretches": 21,
+          "n_crossings": 22,
+          "confidence": "Low"
+        },
+        {
+          "way_id": 5541774,
+          "ok": true,
+          "route_m": 2537.7,
+          "rri": 3.696652,
+          "n_stretches": 37,
+          "n_crossings": 29,
+          "confidence": "Low"
+        }
+      ]
+    }
+  }
+}

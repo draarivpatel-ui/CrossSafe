@@ -1,0 +1,87 @@
+{
+ "source": "OpenStreetMap via Overpass API",
+ "licence": "ODbL-1.0",
+ "attribution": "(c) OpenStreetMap contributors",
+ "endpoint": "https://overpass-api.de/api/interpreter",
+ "fetched_at": "2026-12-28T20:36:08Z",
+ "osm_base": "2026-12-28T20:36:08Z",
+ "anchors": [
+  {
+   "osm_type": "node",
+   "osm_id": 40660741,
+   "kind": "intersection",
+   "name": "SE 52nd Avenue & SE Division Street",
+   "lat": 45.505316,
+   "lon": -122.60899,
+   "tags": {},
+   "ways": [
+    {
+     "osm_id": 543199333,
+     "name": "Southeast 52nd Avenue"
+    },
+    {
+     "osm_id": 585792833,
+     "name": "Southeast Division Street"
+    },
+    {
+     "osm_id": 1470172684,
+     "name": "Southeast Division Street"
+    }
+   ]
+  },
+  {
+   "osm_type": "node",
+   "osm_id": 40493665,
+   "kind": "intersection",
+   "name": "SE Cesar E Chavez Boulevard & SE Division Street",
+   "lat": 45.504783,
+   "lon": -122.622637,
+   "tags": {},
+   "ways": [
+    {
+     "osm_id": 418560304,
+     "name": "Southeast Division Street"
+    },
+    {
+     "osm_id": 418560308,
+     "name": "Southeast Division Street"
+    },
+    {
+     "osm_id": 418560524,
+     "name": "Southeast C\u00e9sar E. Ch\u00e1vez Boulevard"
+    },
+    {
+     "osm_id": 418560525,
+     "name": "Southeast C\u00e9sar E. Ch\u00e1vez Boulevard"
+    }
+   ]
+  },
+  {
+   "osm_type": "node",
+   "osm_id": 40585643,
+   "kind": "intersection",
+   "name": "SE 52nd Avenue & SE Holgate Boulevard",
+   "lat": 45.490297,
+   "lon": -122.609013,
+   "tags": {},
+   "ways": [
+    {
+     "osm_id": 543199363,
+     "name": "Southeast 52nd Avenue"
+    },
+    {
+     "osm_id": 543199366,
+     "name": "Southeast 52nd Avenue"
+    },
+    {
+     "osm_id": 603948907,
+     "name": "Southeast Holgate Boulevard"
+    },
+    {
+     "osm_id": 603948908,
+     "name": "Southeast Holgate Boulevard"
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; font-src 'self'; object-src 'none'; base-uri 'self'; form-action 'none'">
+  <title>CrossSafe</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/app.css">
+  <script src="js/app.js" defer></script>
+  <!-- No JavaScript (wave 187): the pickers, map and results cannot work, so they are hidden and #nojs says why. -->
+  <noscript><style>#lang, #load-status, .pickers, #letter-open, #map, #map-hint, #map-keys, #results, #source-status, #verify, #cross, #judge-demo-panel, #judge-proof { display: none !important; }</style></noscript>
+</head>
+<body>
+  <a class="skip" href="#app">Skip to content</a>
+  <main id="app" tabindex="-1" data-state="loading">
+    <h1>CrossSafe</h1>
+    <noscript><p id="nojs" class="error">CrossSafe needs JavaScript to show the saved routes, their findings and the map. Turn on JavaScript for this page and reload it.</p></noscript>
+    <button id="lang" type="button" data-switch-to="es">ES · Spanish draft</button>
+    <p id="lang-note" hidden></p>
+    <p class="intro">Students walking and biking to Franklin High School face injury risk where sidewalks and crossings are missing or unmapped; CrossSafe computes each sidewalk gap, crossing-type gap, route risk density, score and confidence from public map data. <span class="telemetry-strip"><span class="telemetry-pill"><strong>1140</strong> crossing nodes scored</span> <span class="telemetry-pill"><strong>3.15</strong> walk R50/km</span> <span class="telemetry-pill"><strong>3.71</strong> bike R50/km</span> <span class="telemetry-pill"><strong>34.2 ms</strong> node score</span></span></p>
+    <div class="judge-demo-panel" id="judge-demo-panel">
+      <div class="judge-copy">
+        <h2 id="judge-demo-title">30-second judge demo</h2>
+        <p id="judge-demo-copy">Scores the highest-risk saved route with the real CrossSafe engine and fills the live proof card.</p>
+      </div>
+      <button id="judge-demo" type="button" disabled>Run 30s Judge Demo</button>
+    </div>
+    <aside class="judge-proof" id="judge-proof" aria-live="polite" aria-atomic="true" aria-labelledby="judge-proof-title">
+      <h2 id="judge-proof-title">Live proof</h2>
+      <p id="judge-proof-status">Press Run 30s Judge Demo to compute the showcase route.</p>
+      <dl id="judge-proof-metrics" hidden></dl>
+      <p id="judge-proof-note" class="fine" hidden></p>
+    </aside>
+    <p id="load-status" role="status" lang="en">Loading the saved routes and map data…</p>
+    <p id="load-error" class="error" role="alert" lang="en" hidden></p>
+    <button id="load-retry" type="button" lang="en" hidden>Try again</button>
+    <div class="pickers">
+      <div class="field">
+        <label for="school">School</label>
+        <select id="school"><option value="410555001234" selected>Franklin High School</option></select>
+      </div>
+      <div class="field">
+        <label for="route">Saved route</label>
+        <select id="route" disabled><option value="">Choose a saved route</option></select>
+      </div>
+    </div>
+    <button id="letter-open" type="button" disabled>Letter for this route</button>
+    <button id="map-keys" type="button" aria-pressed="true" disabled>Map keyboard shortcuts: on</button>
+    <div id="map" role="region" aria-label="Map of the route" aria-describedby="map-hint" data-map="loading"></div>
+    <p id="map-hint">Arrow keys move the map. Plus and minus zoom. Press Tab to leave the map.</p>
+    <section id="results" aria-live="polite" aria-busy="true">
+      <div id="route-card">
+        <h2 id="route-heading"></h2>
+        <p id="route-note" hidden></p>
+        <p id="summary"></p>
+      </div>
+      <ol id="findings"></ol>
+    </section>
+    <div id="source-status" role="status"></div>
+
+    <!-- Countermeasure workbench (Nov 22): AASHTO stopping sight distance, MUTCD clearance, Tefft
+         severity planning curves and an FHWA CMF package comparator, all offline. English-only like
+         section#verify; a Spanish page carries lang="en" on it. -->
+    <section id="cross" aria-labelledby="cross-title">
+      <h2 id="cross-title">Crosswalk countermeasure workbench</h2>
+      <p class="cross-intro" id="cross-intro"></p>
+      <div class="cross-controls" id="cx-controls">
+        <div class="field"><label for="cx-mph">Approach speed (mph)</label><input id="cx-mph" type="number" min="5" max="70" step="1" value="35"></div>
+        <div class="field"><label for="cx-width">Crossing width (ft)</label><input id="cx-width" type="number" min="8" max="120" step="1" value="48"></div>
+        <div class="field"><label for="cx-grade">Approach grade (%; + uphill, - downhill)</label><input id="cx-grade" type="number" min="-15" max="15" step="0.5" value="0"></div>
+        <div class="field"><label for="cx-surf">Pavement friction</label><select id="cx-surf"></select></div>
+        <div class="field"><label for="cx-react">Perception-reaction time (s)</label><input id="cx-react" type="number" min="0.5" max="5" step="0.1" value="2.5"></div>
+        <div class="field"><label for="cx-walk">Walking speed</label><select id="cx-walk"></select></div>
+        <div class="field"><label for="cx-sight">Available sight distance (ft)</label><input id="cx-sight" type="number" min="10" max="2000" step="10" value="300"></div>
+        <div class="field"><label for="cx-budget">Budget cap ($)</label><input id="cx-budget" type="number" min="0" max="200000" step="1000" value="50000"></div>
+      </div>
+      <fieldset id="cx-measures" class="cross-measures"><legend>Countermeasures (FHWA CMF planning estimates)</legend></fieldset>
+      <div class="cross-actions">
+        <button id="cx-opt" type="button">Best package under budget</button>
+        <button id="cx-brief-md" type="button">Brief (Markdown)</button>
+        <button id="cx-brief-json" type="button">Signed brief (JSON)</button>
+        <button id="cx-brief-csv" type="button">Brief table (CSV)</button>
+        <button id="cx-verify-file" type="button">Verify a signed brief</button>
+        <button id="cx-tamper" type="button">Tamper-check demo</button>
+        <button id="cx-bookmark" type="button">Copy bookmark link</button>
+        <button id="cx-selftest" type="button">Run self-tests</button>
+      </div>
+      <input id="cx-file" type="file" accept=".json,application/json" hidden>
+      <p id="cx-status" role="status" aria-live="polite"></p>
+      <div id="cx-results" aria-live="polite"></div>
+      <div id="cx-chart"></div>
+      <div id="cx-selftest-box" hidden>
+        <h3 id="cx-selftest-title">Self-tests</h3>
+        <p id="cx-selftest-summary"></p>
+        <ol id="cx-selftest-list"></ol>
+      </div>
+    </section>
+
+    <!-- Verification / benchmarks (Nov 15, wired Nov 21): the same pure suite the Node tests run, in the page. -->
+    <section id="verify" aria-labelledby="verify-title">
+      <h2 id="verify-title">Verification and benchmarks</h2>
+      <p class="verify-intro" id="verify-intro"></p>
+      <div class="verify-actions">
+        <button id="verify-run" type="button" disabled>Run the full suite</button>
+        <button id="verify-copy" type="button" disabled>Copy report</button>
+        <button id="verify-export" type="button" disabled>Download report (TXT)</button>
+        <button id="verify-export-json" type="button" disabled>Download report (JSON)</button>
+        <button id="verify-export-csv" type="button" disabled>Download findings (CSV)</button>
+        <button id="verify-detail" type="button" aria-expanded="false" aria-controls="verify-detail-box" disabled>Show every check</button>
+      </div>
+      <p id="verify-status" class="verify-status" role="status" aria-live="polite"></p>
+      <div id="verify-summary" hidden>
+        <p id="verify-score" class="verify-score"></p>
+        <p id="verify-baseline" class="fine"></p>
+        <ul id="verify-groups" class="verify-groups"></ul>
+        <p id="verify-uncertainty" class="fine"></p>
+        <p id="verify-failure" class="fine"></p>
+      </div>
+      <details id="verify-detail-box" hidden>
+        <summary>All checks</summary>
+        <div id="verify-detail-rows"></div>
+      </details>
+      <div class="verify-report">
+        <h3 id="verify-report-title">Shareable report</h3>
+        <pre id="verify-report" tabindex="0" role="region" aria-labelledby="verify-report-title"></pre>
+      </div>
+    </section>
+
+    <article id="letter" aria-labelledby="letter-title" hidden>
+      <div id="letter-tools">
+        <button id="letter-print" type="button"></button>
+        <button id="letter-back" type="button"></button>
+      </div>
+      <h2 id="letter-title" tabindex="-1"></h2>
+      <p id="letter-to"></p>
+      <p id="letter-intro"></p>
+      <p id="letter-route"></p>
+      <h3 id="letter-findings-heading"></h3>
+      <ol id="letter-findings"></ol>
+      <div id="letter-foot">
+        <div id="letter-meta">
+          <h3 id="letter-dates-heading"></h3>
+          <ul id="letter-dates"></ul>
+          <p id="letter-credit"></p>
+        </div>
+        <figure id="letter-qr">
+          <img src="img/qr-live.svg" alt="" width="96" height="96">
+          <figcaption id="letter-url"></figcaption>
+        </figure>
+      </div>
+    </article>
+  </main>
+</body>
+</html>
