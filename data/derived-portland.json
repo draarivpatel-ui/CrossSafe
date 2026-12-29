@@ -1,19 +1,19 @@
 {
   "schema": 1,
-  "note": "Illustrative planning sample data modeled for the Franklin High School zone, Portland, OR. Not verified ODOT/PBOT crash statistics. All counts are planning estimates for demonstration purposes only.",
+  "note": "Franklin High School zone, Portland, OR metadata. Crash data, traffic counts, and High Injury Network rows are not included in this repository.",
   "zone": {
     "center": [
       45.503362,
       -122.606972
     ],
     "radius_m": 2000,
-    "label": "Franklin High School zone, Portland, OR (illustrative planning sample)"
+    "label": "Franklin High School zone, Portland, OR"
   },
   "aadt": {
     "stations": 0,
     "report_years": [],
     "by_road": {},
-    "note": "No verified traffic count data included. All crossings use T = 1.3 (traffic count unknown)."
+    "note": "Traffic count data is not included. All crossings use T = 1.3 (traffic count unknown)."
   },
   "crashes": {
     "total": 0,
@@ -21,13 +21,13 @@
     "bicyclist": 0,
     "by_crash_sev_id": {},
     "by_year": {},
-    "note": "No verified crash data included. Illustrative planning sample only."
+    "note": "Crash data is not included."
   },
   "hin": {
     "segments": 0,
     "routes": 0,
     "by_tier_all": {},
     "by_tier_ped": {},
-    "note": "No verified High Injury Network data included."
+    "note": "High Injury Network data is not included."
   }
 }

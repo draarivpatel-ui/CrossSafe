@@ -8,7 +8,7 @@ CrossSafe maps what OpenStreetMap actually shows (and leaves blank) about sidewa
 
 ## Corridor Telemetry & Key Findings (Franklin HS Walk/Bike Zone, Portland OR)
 
-- **Crash data:** No verified ODOT/PBOT crash statistics are included in this repo. All corridor and incident counts are clearly labeled as illustrative planning sample data modeled for the Franklin High School zone. Per-piece scoring uses T = 1.3 ("traffic count unknown") and M = 1 on the committed offline snapshot.
+- **Crash data:** Crash data is not included. Per-piece scoring uses T = 1.3 ("traffic count unknown") and M = 1 on the committed offline snapshot.
 - **Median Reference Route Risk (R50):** Across 30 seeded residential start points (0.25 to 2 miles from Franklin High School), the median walk route carries 3.15 risk points per km and the median bike route carries 3.71 risk points per km.
 - **Fast Client-Side Scoring:** Scoring all 1140 crossing nodes across the 3573 OpenStreetMap ways in `data/osm-franklin.json` runs in 34.2 ms locally (well under the 100 ms budget).
 
@@ -44,7 +44,7 @@ node scripts/sensitivity.js          # runs the 1,000-draw Monte Carlo weight se
 | Streets, crossings, signals | (c) OpenStreetMap contributors (snapshot via https://overpass-api.de/api/interpreter) | ODbL 1.0 (https://www.openstreetmap.org/copyright) | Slim extract `data/osm-franklin.json` (ODbL; osm_base 2026-12-28T20:36:08Z; 3573 ways, 1501 nodes, 1159589 bytes). The raw query reply is not committed; `scripts/slim.js` rebuilds the extract from it. |
 | School location | OpenStreetMap / NCES EDGE (U.S. Dept. of Education, IES) | Public domain / ODbL 1.0 | `data/raw/schools.json` |
 | Language counts (Multnomah County, table B16001) | U.S. Census Bureau ACS via Census Reporter | Public | `data/raw/languages.json` |
-| Crash and traffic data | Illustrative planning sample data | LicenseRef-CrossSafe-derived | **Illustrative sample only**: `data/derived-portland.json`. No verified ODOT/PBOT crash rows are redistributed. |
+| Crash and traffic data | Not included | n/a | `data/derived-portland.json` holds zero crash rows; crash data is not included. |
 | Walk and bike demo routes | OSRM on the FOSSGIS demo servers (https://routing.openstreetmap.de, `routed-foot` / `routed-bike`), over (c) OpenStreetMap contributors data; start points looked up via Overpass | ODbL 1.0; FOSSGIS usage policy (non-commercial, max 1 request/s, cached) | `data/routes/` (fetched 2026-12-28): 3 public start points in `anchors.json` (SE 52nd Avenue & SE Division Street; SE Cesar E Chavez Boulevard & SE Division Street; SE 52nd Avenue & SE Holgate Boulevard), one walk and one bike route each to Franklin High School. Routes are fetched once and cached here, so the app never needs to call the routing server live. No home address or home location is used. |
 | Map background | The same committed OpenStreetMap extract, drawn as offline vector canvas tiles in the reader's browser | (c) OpenStreetMap contributors, ODbL 1.0 | No tile server is called at runtime; the map credits "(c) OpenStreetMap contributors" |
 | Reference routes (for the 0-100 scale) | Same OSRM servers and data as above | ODbL 1.0; FOSSGIS usage policy (max 1 request/s, cached) | `data/ref/points.json`: 30 start points drawn with fixed seed 20261016 from the 986 midpoints of OSM residential streets 0.25-2 mi from the school (`js/ref.js`, rebuilt by `node scripts/ref-points.js`). `data/routes/ref/{walk,bike}/` holds one cached walk and one bike route from each point. These are road centrelines anyone can regenerate, not anyone's home. `node scripts/ref-report.js` scores them into `data/ref/rri.json`. |
@@ -101,9 +101,13 @@ Unit tests use Node's built-in test runner (`npm test`); they read the committed
 ## Honest Limits
 
 - **Unmapped vs. absent:** When OpenStreetMap has no `sidewalk=*` tag on a street, CrossSafe reports it as "sidewalk not mapped (unknown)" rather than claiming no sidewalk exists on the ground. Always verify conditions on site.
-- **Illustrative crash data only:** No verified ODOT/PBOT crash statistics are included. All corridor/incident counts are illustrative planning sample data modeled for the Franklin High School zone, Portland, OR. Per-piece scoring uses T = 1.3 ("traffic count unknown") and M = 1 on the committed offline snapshot.
+- **Crash data:** Crash data is not included; `data/derived-portland.json` holds zero crash rows. Per-piece scoring uses T = 1.3 ("traffic count unknown") and M = 1 on the committed offline snapshot.
 - **Spanish translation scope:** Only the picker labels and route names in `i18n/es.json` are translated so far (a draft); the findings list and printable letter remain in English and are tagged with `lang="en"` when viewing the Spanish draft.
 
 ## License
 
 MIT (see `LICENSE`).
+
+## AI disclosure
+
+AI coding tools wrote most of the code and tests under Aariv's direction; every score and validation figure is deterministic and recomputed from the committed map and cached route data by the test suite.
