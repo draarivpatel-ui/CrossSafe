@@ -1,5 +1,5 @@
 'use strict';
-// Bare UI renderer (kickoff-runbook Fri 7:00 PM CDT row, pulled into Fri Oct 16, 2026 wave 183): fills the shell in
+// Bare UI renderer (kickoff-runbook Fri 7:00 PM row, pulled into Fri Oct 16, 2026 wave 183): fills the shell in
 // index.html. DOM names are the [DESIGN] contract in browser-checks-b1-b3-plan.md §1 (B1-B3 read exactly these).
 // Pure apart from the `doc` it is given: no network, no clock, no globals, so Node can require it and run it on jsdom
 // (tests/ui.test.js) as well as in the page (js/app.js).

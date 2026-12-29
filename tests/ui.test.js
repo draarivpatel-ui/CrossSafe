@@ -1,4 +1,4 @@
-// Bare UI (kickoff-runbook Fri 7:00 PM CDT row; added Fri Oct 16, 2026, wave 183) on jsdom, no network.
+// Bare UI (kickoff-runbook Fri 7:00 PM row; added Fri Oct 16, 2026, wave 183) on jsdom, no network.
 // The served shell (index.html) and js/render.js filled from the committed data, in English and Spanish, for every
 // cached route. Browser checks B1-B3 (tests/e2e.py, Playwright) run the real page; these pin the same DOM contract
 // (browser-checks-b1-b3-plan §1) in `npm test` and add the Spanish labels and [CS-L1-FID] finding ids.
