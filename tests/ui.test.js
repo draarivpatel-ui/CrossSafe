@@ -50,6 +50,9 @@ test('U1 served index.html: shell the browser checks read (labels, disabled rout
   assert.equal(btn.getAttribute('type'), 'button');
   assert.equal(btn.textContent, dict('en').LANG_TOGGLE_TO_ES);
   assert.equal(d.getElementById('lang-note').hidden, true);
+  // no meta refresh redirect (case-insensitive): a refresh keeps its payload inside content="...", which the
+  // OG/Twitter URL check below strips, so http-equiv="refresh" is banned outright on the raw markup.
+  assert.doesNotMatch(HTML, /<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i, 'index.html must not contain a meta refresh redirect');
   // no outside host anywhere in the shell or the UI scripts; since the map commit (wave 184) js/map.js is the one file
   // that may name outside URLs, and only the allow-listed ones (U7). Meta tag content values (og:url etc.) are data,
   // not resource loads, so they are stripped before the URL check (wave dec30: OG/Twitter tags added for shareability).

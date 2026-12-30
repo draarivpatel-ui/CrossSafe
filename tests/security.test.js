@@ -109,12 +109,52 @@ test('SC9 no raw PBOT/crash row files ship in the repo (licensing)', () => {
   }
 });
 
-test('SC10 index.html contains no external origins', () => {
+test('SC10 index.html contains no external origins and no meta refresh redirect', () => {
+  // A meta refresh keeps its payload inside content="...", which the OG/Twitter strip below would hide
+  // from the URL scan, so http-equiv="refresh" is banned outright on the raw markup (case-insensitive).
+  assert.doesNotMatch(html, /<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i, 'meta refresh redirect banned');
   // Meta tag content values (og:url etc.) are data, not resource loads, so they are stripped before the URL check
   // (wave dec30: OG/Twitter tags added for shareability). Resource-loading attributes (src, href) are still checked.
   const stripped = html.replace(/(<meta\b[^>]*?)\scontent="[^"]*"/gi, '$1');
   const urls = [...stripped.matchAll(/https?:\/\/[a-z0-9.-]+/gi)].map((m) => m[0]);
   assert.deepEqual(urls, [], `unexpected external URLs: ${urls.join(', ')}`);
+});
+
+test('SC19 meta refresh detection catches a synthetic redirect even when content is stripped', () => {
+  // The OG/Twitter URL check (SC10) strips content="..." from meta tags. A meta refresh hides its
+  // payload URL inside content=, so a URL-only scan on the stripped string would pass. The
+  // http-equiv="refresh" ban must fire on the attribute, which survives stripping. This test
+  // proves the detection regex catches the evil case in raw and stripped form, case-insensitively.
+  const detect = (s) => /<meta\b[^>]*http-equiv\s*=\s*["']?refresh/i.test(s);
+  const strip = (s) => s.replace(/(<meta\b[^>]*?)\scontent="[^"]*"/gi, '$1');
+  const evil = '<meta http-equiv="refresh" content="0; url=https://evil.com">';
+  // After stripping, the payload URL is gone, so a URL-only scan would miss it:
+  assert.doesNotMatch(strip(evil), /https?:\/\//i, 'stripping hides the payload URL from a URL-only scan');
+  // But the http-equiv attribute survives stripping and the ban catches it both ways:
+  assert.ok(detect(evil), 'raw evil markup is caught');
+  assert.ok(detect(strip(evil)), 'stripped evil markup is still caught');
+  // Case-insensitive and quote-style variants are all caught:
+  for (const variant of [
+    '<META HTTP-EQUIV="REFRESH" CONTENT="0; URL=https://evil.com">',
+    '<meta http-equiv=refresh content="0;url=https://evil.com">',
+    "<meta http-equiv='Refresh' content='0; url=https://evil.com'>",
+    '<meta  http-equiv = "refresh"  content="0; url=https://evil.com">',
+  ]) {
+    assert.ok(detect(variant), `variant caught: ${variant}`);
+    assert.ok(detect(strip(variant)), `stripped variant caught: ${variant}`);
+  }
+  // Non-refresh meta tags (the committed OG/Twitter/CSP tags) are NOT flagged:
+  for (const benign of [
+    '<meta property="og:url" content="https://aariv.xyz/CrossSafe/">',
+    '<meta name="twitter:card" content="summary">',
+    '<meta http-equiv="Content-Security-Policy" content="default-src \'self\'">',
+    '<meta charset="utf-8">',
+    '<meta name="viewport" content="width=device-width, initial-scale=1">',
+  ]) {
+    assert.ok(!detect(benign), `benign tag not flagged: ${benign}`);
+  }
+  // And the committed index.html has no meta refresh at all:
+  assert.ok(!detect(html), 'committed index.html is clean');
 });
 
 test('SC11 app.js fetchModule only fetches same-origin relative js paths', () => {

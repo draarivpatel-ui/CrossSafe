@@ -42,4 +42,4 @@ Every committed file under `data/` has a provenance entry in `data/sources.json`
 
 The language counts file (`data/raw/languages.json`) records the ACS language-spoken-at-home estimates for Multnomah County. It motivated the Spanish label drafts in `i18n/es.json`. It is not read by the app at runtime; it is committed as context for why Spanish labels exist.
 
-All scores, risk densities, and benchmark figures in the README and in the app are deterministic and recomputed from the committed files by `npm test` (524 tests across 27 files) and by the in-page self-test runner (38 checks). The Monte Carlo weight sensitivity check (`scripts/sensitivity.js`, 1000 draws, seed 20261016) is published in the README with its pass/fail per weight family.
+All scores, risk densities, and benchmark figures in the README and in the app are deterministic and recomputed from the committed files by `npm test` (529 tests across 27 files) and by the in-page self-test runner (38 checks). The Monte Carlo weight sensitivity check (`scripts/sensitivity.js`, 1000 draws, seed 20261016) is published in the README with its pass/fail per weight family.
