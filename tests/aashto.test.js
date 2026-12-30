@@ -218,3 +218,11 @@ test('AA28 a fully removed crossing width is zero seconds, never an inconsistent
   assert.equal(a.package.clearance_s, 0);
   assert.equal(a.package.exposure_s, 0);
 });
+
+test('AA29 normScenario fails safe on null, undefined and non-object input', () => {
+  assert.deepEqual(A.normScenario(null), A.DEFAULT_STATE);
+  assert.deepEqual(A.normScenario(undefined), A.DEFAULT_STATE);
+  assert.deepEqual(A.normScenario('strict'), A.DEFAULT_STATE);
+  assert.deepEqual(A.normScenario(42), A.DEFAULT_STATE);
+  assert.deepEqual(A.normScenario(true), A.DEFAULT_STATE);
+});

@@ -30,6 +30,7 @@ const fmt = (x) => {
 
 // state -> '#cross=v1&...' (without the leading '#'? keep the '#': the hash includes it).
 function encode(state) {
+  if (state == null || typeof state !== "object") state = {};
   const s = A.normScenario(state);
   const parts = [VERSION];
   for (const [hk, sk, kind] of FIELDS) {

@@ -132,3 +132,12 @@ test('UH13 hash restore produces a scenario analyze() can run end-to-end', () =>
   assert.ok(a.baseline.ssd.total_ft > 0);
   assert.equal(a.cmf_combined, Math.round(0.59 * 0.68 * 10000) / 10000);
 });
+
+test('UH14 encode fails safe on null, undefined and non-object input', () => {
+  const def = UH.encode(A.DEFAULT_STATE);
+  assert.equal(UH.encode(null), def);
+  assert.equal(UH.encode(undefined), def);
+  assert.equal(UH.encode('strict'), def);
+  assert.equal(UH.encode(42), def);
+  assert.equal(UH.encode(true), def);
+});

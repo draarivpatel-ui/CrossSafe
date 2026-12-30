@@ -193,6 +193,7 @@ const DEFAULT_STATE = {
 // Normalize + range-check a scenario. Throws a named-field error on anything out of range or
 // non-finite (fail closed; the URL-hash decoder relies on this to reject malformed bookmarks).
 function normScenario(s = {}) {
+  if (s == null || typeof s !== "object") s = {};
   const out = {};
   for (const k of ['speed_mph', 'width_ft', 'grade_pct', 'reaction_s', 'sight_ft', 'budget_usd']) {
     const v = s[k] == null ? DEFAULT_STATE[k] : Number(s[k]);
