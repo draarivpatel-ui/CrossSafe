@@ -110,4 +110,4 @@ MIT (see `LICENSE`).
 
 ## AI disclosure
 
-AI coding tools wrote most of the code and tests under solo human direction. Every score and validation figure is deterministic and recomputed from the committed map and cached route data by the test suite.
+AI coding tools wrote most of the code and tests. Every score and validation figure is deterministic and recomputed from the committed map and cached route data by the test suite.
