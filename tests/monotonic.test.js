@@ -65,6 +65,36 @@ test('M5 T band is non-decreasing in AADT with the documented break points', () 
   assert.ok(at(50000) >= at(9000) && at(9000) >= at(8999));
 });
 
+test('M5b crossingWeightByRoad: non-positive or invalid AADT reads as "traffic count unknown", matching logic.js crossingWeight', () => {
+  // P2-1 fix: previously aadt=0 or aadt=-500 returned T=1.0 (lowest band, fail-open) and
+  // aadt=NaN returned T=1.6 (highest band), both with NO flag. logic.js crossingWeight treats
+  // the same inputs as { weight: null, reason: 'traffic count unknown' }. The score.js path
+  // now filters out stations with aadt <= 0 or invalid, so they read as "unknown" (T=1.3 + flag).
+  const tags = { highway: 'trunk', name: 'Test Road' };
+  const at = (aadt) => S.crossingWeightByRoad(tags, [{ station: 'S1', road: 'Test Road', aadt, year: 2025 }]);
+
+  // aadt=0: was T=1.0 (lowest band, fail-open), now "unknown"
+  const zero = at(0);
+  assert.equal(zero.T, 1.3, 'aadt=0 reads as unknown (T=1.3), not lowest band');
+  assert.ok(zero.flags.includes('traffic count unknown'), 'aadt=0 carries the unknown flag');
+  assert.equal(zero.station, null, 'aadt=0 station is null');
+
+  // aadt=-500: was T=1.0 (lowest band, fail-open), now "unknown"
+  const neg = at(-500);
+  assert.equal(neg.T, 1.3, 'aadt=-500 reads as unknown (T=1.3), not lowest band');
+  assert.ok(neg.flags.includes('traffic count unknown'), 'aadt=-500 carries the unknown flag');
+
+  // aadt=NaN: was T=1.6 (highest band!), now "unknown"
+  const nan = at(NaN);
+  assert.equal(nan.T, 1.3, 'aadt=NaN reads as unknown (T=1.3), not highest band');
+  assert.ok(nan.flags.includes('traffic count unknown'), 'aadt=NaN carries the unknown flag');
+
+  // Valid positive aadt still works as before (M5 contract preserved).
+  assert.equal(at(1).T, 1.0, 'aadt=1 still reads as lowest band');
+  assert.equal(at(50000).T, 1.6, 'aadt=50000 still reads as highest band');
+  assert.ok(!at(50000).flags.includes('traffic count unknown'), 'valid aadt has no unknown flag');
+});
+
 test('M6 score100 is non-decreasing in route RRI, bounded [0,100], refuses bad input', () => {
   const summary = { show_score: true, r50: 5.57 };
   let prev = -1;

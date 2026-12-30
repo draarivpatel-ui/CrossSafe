@@ -194,7 +194,7 @@ const tBand = (aadt) => (aadt < 9000 ? 1.0 : aadt <= 15000 ? 1.3 : 1.6);
 function crossingWeightByRoad(tags, aadt) {
   const keys = new Set([tags.ref, tags.name].flatMap((v) => String(v || '').split(';')).map(routeKey).filter(Boolean));
   const frontage = !['trunk', 'motorway'].includes(baseClass(tags.highway));
-  const m = (aadt || []).filter((s) => keys.has(routeKey(s.road)) && /service road|frontage/i.test(s.road) === frontage);
+  const m = (aadt || []).filter((s) => keys.has(routeKey(s.road)) && /service road|frontage/i.test(s.road) === frontage && s.aadt > 0);
   if (!m.length) return { station: null, aadt: null, T: 1.3, flags: ['traffic count unknown'] };
   // [DESIGN] several stations of the same kind (e.g. EB and WB service roads): the higher band, flagged.
   const pick = m.reduce((a, b) => (tBand(b.aadt) > tBand(a.aadt) ? b : a));

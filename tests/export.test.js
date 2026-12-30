@@ -21,6 +21,19 @@ test('EX2 whitespace-then-formula is also neutralized', () => {
   assert.equal(E.csvCell('\n=1'), '"\'\n=1"'); // newline forces quoting after the guard prefix
 });
 
+test('EX2b full-width formula leads (U+FF1D/FF0B/FF0D/FF20) are quote-prefixed', () => {
+  // Defense-in-depth: major spreadsheet apps do not execute full-width leads, but the audit
+  // brief lists these codepoints, so they get the same leading-quote treatment as ASCII.
+  assert.equal(E.csvCell('\uFF1D1+1'), "'\uFF1D1+1");       // full-width equals
+  assert.equal(E.csvCell('\uFF0B1+1'), "'\uFF0B1+1");       // full-width plus
+  assert.equal(E.csvCell('\uFF0D2.5'), "'\uFF0D2.5");       // full-width minus
+  assert.equal(E.csvCell('\uFF20SUM(1)'), "'\uFF20SUM(1)"); // full-width at
+  // Also behind leading whitespace / ZWSP / BOM, matching the ASCII behavior.
+  assert.equal(E.csvCell(' \uFF1D1+1'), "' \uFF1D1+1");
+  assert.equal(E.csvCell('\u200B\uFF1D1+1'), "'\u200B\uFF1D1+1");
+  assert.equal(E.csvCell('\uFEFF\uFF0B1'), "'\uFEFF\uFF0B1");
+});
+
 test('EX3 ordinary text is unchanged', () => {
   assert.equal(E.csvCell('Plain name'), 'Plain name');
   assert.equal(E.csvCell('a-b'), 'a-b'); // minus mid-string is fine

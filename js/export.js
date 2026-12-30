@@ -7,7 +7,7 @@
 // CSV injection guard (OWASP "CSV Injection"): a cell whose first non-whitespace character is
 // =, +, - or @, or that begins with a tab or carriage return, is prefixed with a single quote so a
 // spreadsheet reads it as text, never as a formula. Numbers are not strings and are never guarded.
-const FORMULA = /^[\s\u0085\u180E\u200B\u200C\u200D\u2060\uFEFF]*[=+\-@\t\r]/;
+const FORMULA = /^[\s\u0085\u180E\u200B\u200C\u200D\u2060\uFEFF]*[=+\-@\t\r\uFF1D\uFF0B\uFF0D\uFF20]/;
 function csvCell(v) {
   if (v == null) return '';
   if (typeof v !== 'string') return String(v);
