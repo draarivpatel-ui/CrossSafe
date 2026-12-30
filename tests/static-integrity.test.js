@@ -93,3 +93,26 @@ test('print integrity: interactive workbench controls never print', () => {
 test('print integrity: scrollable reports unclip on paper', () => {
   assert.match(print, /#verify-report,\s*#cx-selftest-list\s*\{\s*max-height:\s*none;\s*overflow:\s*visible;/);
 });
+
+test('dark mode: prefers-color-scheme dark block exists and overrides every :root color token', () => {
+  const dark = css.match(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{([\s\S]*?)\n\}\n\n@media print/);
+  assert.ok(dark, 'css/app.css has no @media (prefers-color-scheme: dark) block before @media print');
+  const body = dark[1];
+  for (const token of ['--ground', '--surface', '--surface-alt', '--ink', '--muted', '--line',
+    '--line-subtle', '--accent', '--accent-hover', '--accent-wash', '--danger', '--danger-wash']) {
+    assert.match(body, new RegExp(token.replace(/-/g, '\\-') + '\\s*:\\s*#[0-9A-Fa-f]{6}'), `dark block does not override ${token}`);
+  }
+});
+
+test('dark mode: hardcoded white text on variable backgrounds is overridden', () => {
+  const dark = css.match(/@media\s*\(prefers-color-scheme:\s*dark\)\s*\{([\s\S]*?)\n\}\n\n@media print/);
+  assert.ok(dark, 'no dark block');
+  const body = dark[1];
+  assert.match(body, /\.skip\s*\{[^}]*color:\s*var\(--ground\)/, 'skip link text not overridden for dark mode');
+  assert.match(body, /#judge-demo\s*\{[^}]*color:\s*var\(--ground\)/, 'judge-demo button text not overridden for dark mode');
+  assert.match(body, /#map \.leaflet-control-attribution\s*\{[^}]*background:\s*var\(--surface\)/, 'leaflet attribution background not overridden for dark mode');
+});
+
+test('head: meta description is present for link shareability', () => {
+  assert.match(html, /<meta\s+name="description"\s+content="[^"]{40,}"/, 'index.html has no meta description');
+});
