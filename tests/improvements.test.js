@@ -66,7 +66,7 @@ test('IM4 crossing findings carry speed_mph and lanes_total from buildReport', (
     assert.ok(crossings.length > 0, `${r.stem}: expected at least one crossing finding`);
     for (const f of crossings) {
       assert.equal(typeof f.speed_mph, 'number', `${r.stem} ${f.fid}: speed_mph missing or not a number`);
-      assert.ok(f.speed_mph > 0 && f.speed_mph <= 70, `${r.stem} ${f.fid}: speed_mph ${f.speed_mph} out of range`);
+      assert.ok(f.speed_mph >= 5 && f.speed_mph <= 70, `${r.stem} ${f.fid}: speed_mph ${f.speed_mph} outside workbench limits [5, 70]`);
       assert.equal(typeof f.lanes_total, 'number', `${r.stem} ${f.fid}: lanes_total missing or not a number`);
       assert.ok(f.lanes_total > 0, `${r.stem} ${f.fid}: lanes_total ${f.lanes_total} not positive`);
     }
@@ -269,4 +269,65 @@ test('IM17 score bar aria-label describes the risk zone', () => {
   const repHigh = { ...repLow, score: 80 };
   V.renderRoute(d, en, 'en', route, repHigh, WAYS, null);
   assert.match(d.getElementById('score-bar').getAttribute('aria-label'), /higher risk/);
+});
+
+// ---- P1 regression: speed_mph clamped into the workbench LIMITS [5, 70] ----
+
+test('IM18 renderRoute clamps data-speed-mph into [5, 70] (3.1 mph and 75 mph regressions)', () => {
+  const d = dom();
+  const en = dict('en');
+  const mk = (n, speed) => ({ fid: `crossing:node/${n}`, osm_id: `node/${n}`, kind: 'crossing', points: 1.0, street: 'Test St', text: 'Test', flags: [], at: [45.5, -122.6], times: 1, speed_mph: speed, lanes_total: 2 });
+  const rep = {
+    list: [mk(1, 3.1), mk(2, 75), mk(3, 25), mk(4, 5), mk(5, 70)],
+    findings: 5, N: 5, k: 5, entrances: 0, route_m: 1000, rri_per_km: 1.5, score: 50, confidence: 'High', osm_base: SNAP.osm_base,
+  };
+  const route = { stem: 'test-walk', meta: { anchor: { name: 'Test & Test', kind: 'intersection' }, mode: 'walk' } };
+  V.renderRoute(d, en, 'en', route, rep, WAYS, null);
+  const btns = [...d.querySelectorAll('#findings button.engineer-crossing')];
+  assert.equal(btns.length, 5);
+  const speeds = btns.map((b) => Number(b.getAttribute('data-speed-mph')));
+  assert.deepEqual(speeds, [5, 70, 25, 5, 70], '3.1 mph must clamp up to 5, 75 mph down to 70, in-range values unchanged');
+  for (const s of speeds) assert.ok(s >= 5 && s <= 70, `clamped speed ${s} outside [5, 70]`);
+  // The app.js click handler clamps defensively too, before WB.writeControls (normScenario throws
+  // on an out-of-range speed, which would fail the whole page): the clamp must precede the call.
+  const appSrc = read('js/app.js');
+  const handler = appSrc.slice(appSrc.indexOf("button.engineer-crossing"));
+  const clampAt = handler.search(/Math\.max\(5, Math\.min\(70,/);
+  assert.ok(clampAt >= 0, 'app.js engineer-crossing handler must clamp speed_mph into [5, 70]');
+  assert.ok(clampAt < handler.indexOf('WB.writeControls'), 'app.js clamp must come before WB.writeControls');
+});
+
+// ---- P2 regression: non-finite scores and null list entries ----
+
+test('IM19 scoreBar guards non-finite scores (NaN, Infinity): renders nothing, never left:NaN%', () => {
+  const d = dom();
+  for (const bad of [NaN, Infinity, -Infinity]) {
+    assert.doesNotThrow(() => V.scoreBar(d, { score: bad }, 'en'), `scoreBar must not throw on score ${bad}`);
+    assert.equal(d.getElementById('score-bar'), null, `score ${bad}: no score bar may render`);
+  }
+  const en = dict('en');
+  const route = { stem: 'test-walk', meta: { anchor: { name: 'Test & Test', kind: 'intersection' }, mode: 'walk' } };
+  for (const bad of [NaN, Infinity]) {
+    const rep = { list: [], findings: 0, N: 0, k: 0, entrances: 0, route_m: 1000, rri_per_km: 1.0, score: bad, confidence: 'High', osm_base: SNAP.osm_base };
+    V.renderRoute(d, en, 'en', route, rep, WAYS, null);
+    assert.equal(d.getElementById('score-bar'), null, `score ${bad}: renderRoute must not render a score bar`);
+    assert.equal(d.querySelector('.score-bar-marker'), null, `score ${bad}: no marker (left:NaN%) may render`);
+  }
+});
+
+test('IM20 renderRoute tolerates a missing rep.list and null entries inside it', () => {
+  const d = dom();
+  const en = dict('en');
+  const route = { stem: 'test-walk', meta: { anchor: { name: 'Test & Test', kind: 'intersection' }, mode: 'walk' } };
+  const base = { findings: 1, N: 1, k: 1, entrances: 0, route_m: 1000, rri_per_km: 1.5, score: null, confidence: 'High', osm_base: SNAP.osm_base };
+  // missing list entirely, and a non-array list
+  assert.doesNotThrow(() => V.renderRoute(d, en, 'en', route, { ...base }, WAYS, null), 'missing rep.list must not throw');
+  assert.doesNotThrow(() => V.renderRoute(d, en, 'en', route, { ...base, list: 'nope' }, WAYS, null), 'non-array rep.list must not throw');
+  assert.equal(d.querySelectorAll('#findings > li.finding').length, 0);
+  // null/undefined entries mixed with one valid finding: only the valid one renders
+  const good = { fid: 'crossing:node/1', osm_id: 'node/1', kind: 'crossing', points: 1.0, street: 'Test St', text: 'Test', flags: [], times: 1, speed_mph: 25, lanes_total: 2 };
+  assert.doesNotThrow(() => V.renderRoute(d, en, 'en', route, { ...base, list: [null, good, undefined] }, WAYS, null), 'null entries must not throw');
+  const items = [...d.querySelectorAll('#findings > li.finding')];
+  assert.equal(items.length, 1, 'only the valid entry renders');
+  assert.equal(items[0].getAttribute('data-finding-id'), 'crossing:node/1');
 });

@@ -350,9 +350,12 @@
       const b = ev.target.closest && ev.target.closest('button.engineer-crossing');
       if (!b) return;
       try {
-        const speedMph = Number(b.getAttribute('data-speed-mph'));
+        const speedRaw = Number(b.getAttribute('data-speed-mph'));
         const widthFt = Number(b.getAttribute('data-width-ft'));
-        if (!Number.isFinite(speedMph) || !Number.isFinite(widthFt)) return;
+        if (!Number.isFinite(speedRaw) || !Number.isFinite(widthFt)) return;
+        // Defensive clamp into the workbench LIMITS [5, 70] (js/aashto.js) before writeControls:
+        // normScenario throws on an out-of-range speed, which would fail the whole page.
+        const speedMph = Math.max(5, Math.min(70, speedRaw));
         cross = Object.assign({}, cross, { speed_mph: speedMph, width_ft: widthFt });
         WB.writeControls(document, cross);
         WB.update(document, cross);

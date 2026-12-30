@@ -202,13 +202,14 @@ function addShowOnMap(doc, dicts, lang, names) {
 
 // Visual risk score bar (decision-first clarity): a horizontal 0-100 bar with color zones
 // (green 0-33 lower risk, yellow 34-66 typical, red 67-100 higher risk), a marker at the route's
-// score, and a reference tick at 50 (median reference route). Hidden when rep.score is null
-// (reference gate off). role="img" with an aria-label so screen readers get the same information.
+// score, and a reference tick at 50 (median reference route). Hidden when rep.score is null or not
+// a finite number (reference gate off; NaN/Infinity would otherwise render left:NaN%).
+// role="img" with an aria-label so screen readers get the same information.
 // English-only like the summary it sits under; tagged lang="en" in a Spanish page.
 function scoreBar(doc, rep, lang) {
   const old = doc.getElementById('score-bar');
   if (old) old.remove();
-  if (rep.score == null) return;
+  if (rep.score == null || !Number.isFinite(rep.score)) return;
   const en = lang === 'en' ? {} : { lang: 'en' };
   const score = Math.max(0, Math.min(100, rep.score));
   const zone = score <= 33 ? 'lower risk' : score <= 66 ? 'typical' : 'higher risk';
@@ -251,7 +252,10 @@ function renderRoute(doc, dict, lang, route, rep, ways, modeSummary) {
   for (const e of [summary, list]) { if (lang === 'en') e.removeAttribute('lang'); else e.setAttribute('lang', 'en'); }
   summary.textContent = summaryText(rep, modeSummary);
   scoreBar(doc, rep, lang);
-  for (const f of rep.list) {
+  // Guard a missing/non-array rep.list and null entries inside it: skip them instead of throwing
+  // mid-render and leaving a half-painted route card.
+  for (const f of (Array.isArray(rep.list) ? rep.list : [])) {
+    if (!f || typeof f !== 'object') continue;
     const street = streetOf(f, ways);
     const li = el(doc, 'li', { class: 'finding', 'data-osm-id': f.osm_id, 'data-finding-id': f.fid });
     li.appendChild(el(doc, 'span', { class: 'street' }, street));
@@ -268,8 +272,12 @@ function renderRoute(doc, dict, lang, route, rep, ways, modeSummary) {
     // real scored parameters instead of asking the reader to re-type them by hand.
     if (f.kind === 'crossing' && f.speed_mph != null && f.lanes_total != null) {
       const widthFt = Math.max(8, Math.min(120, Math.round(f.lanes_total * 12)));
+      // Clamp speed_mph into the workbench LIMITS [5, 70] (js/aashto.js), exactly like width_ft is
+      // clamped to [8, 120]: WB.writeControls calls normScenario, which throws on any out-of-range
+      // value, so an unclamped speed would fail the whole page when the button is clicked.
+      const speedMph = Math.max(5, Math.min(70, Math.round(f.speed_mph)));
       const btn = el(doc, 'button', Object.assign({ type: 'button', class: 'engineer-crossing',
-        'data-speed-mph': String(f.speed_mph), 'data-width-ft': String(widthFt) }, en),
+        'data-speed-mph': String(speedMph), 'data-width-ft': String(widthFt) }, en),
         'Engineer countermeasures');
       li.appendChild(btn);
     }
