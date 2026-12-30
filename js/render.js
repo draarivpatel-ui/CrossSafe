@@ -196,7 +196,12 @@ function addShowOnMap(doc, dicts, lang, names) {
   const n = names(dicts, lang, rows);
   lis.forEach((li, i) => {
     const b = el(doc, 'button', Object.assign({ type: 'button', class: 'show-on-map', 'aria-label': n.names[i] }, n.lang === lang ? {} : { lang: n.lang }), n.text);
-    li.appendChild(b);
+    // Tab order (e2e B1-1280-maptab): the primary row action (show-on-map) must come BEFORE the
+    // engineer-crossing deep-link button so keyboard users tab through the primary action first.
+    // renderRoute appends engineer-crossing during row construction; addShowOnMap runs later from
+    // paintMap, so a plain appendChild would land show-on-map after it. Insert before it instead.
+    const engineerBtn = li.querySelector('button.engineer-crossing');
+    if (engineerBtn) li.insertBefore(b, engineerBtn); else li.appendChild(b);
   });
 }
 

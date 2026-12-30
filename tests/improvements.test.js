@@ -11,6 +11,7 @@ const path = require('path');
 const { JSDOM } = require('jsdom');
 const R = require('../js/report.js');
 const V = require('../js/render.js');
+const M = require('../js/map.js');
 
 const ROOT = path.join(__dirname, '..');
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -330,4 +331,39 @@ test('IM20 renderRoute tolerates a missing rep.list and null entries inside it',
   const items = [...d.querySelectorAll('#findings > li.finding')];
   assert.equal(items.length, 1, 'only the valid entry renders');
   assert.equal(items[0].getAttribute('data-finding-id'), 'crossing:node/1');
+});
+
+// ---- P3 regression: show-on-map precedes engineer-crossing in tab order (e2e B1-1280-maptab) ----
+
+test('IM21 addShowOnMap inserts show-on-map BEFORE engineer-crossing in each finding row (tab order)', () => {
+  const d = dom();
+  const en = dict('en');
+  const dicts = { en, es: dict('es') };
+  for (const r of ROUTES) {
+    const rep = R.buildReport(SNAP, r.file, r.stem, RRI);
+    // Simulate the app.js call order: renderRoute first (adds engineer-crossing), then addShowOnMap.
+    V.renderRoute(d, en, 'en', r, rep, WAYS, RRI.modes[rep.mode]);
+    V.addShowOnMap(d, dicts, 'en', M.showOnMapNames);
+    const items = [...d.querySelectorAll('#findings > li.finding')];
+    for (const li of items) {
+      const showBtn = li.querySelector('button.show-on-map');
+      const engBtn = li.querySelector('button.engineer-crossing');
+      if (!showBtn) continue; // addShowOnMap adds one per row; safety check
+      if (engBtn) {
+        // show-on-map must come BEFORE engineer-crossing in DOM order (and thus tab order).
+        // compareDocumentPosition: bit 4 (DOCUMENT_POSITION_FOLLOWING) means engBtn follows showBtn.
+        const pos = showBtn.compareDocumentPosition(engBtn);
+        assert.ok(pos & 4,
+          `${r.stem} ${li.getAttribute('data-finding-id')}: show-on-map must precede engineer-crossing in DOM/tab order`);
+      }
+    }
+    // Also verify with a flat walk: in the first row that has both buttons, show-on-map is the first button.
+    const firstWithBoth = items.find((li) => li.querySelector('button.show-on-map') && li.querySelector('button.engineer-crossing'));
+    if (firstWithBoth) {
+      const firstBtn = firstWithBoth.querySelector('button');
+      assert.ok(firstBtn.classList.contains('show-on-map'),
+        `${r.stem}: first button in a crossing row must be show-on-map, got .${firstBtn.className}`);
+    }
+    V.clearRoute(d);
+  }
 });
