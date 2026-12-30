@@ -25,3 +25,4 @@ tests/sha256.test.js
 tests/static-integrity.test.js
 tests/urlhash.test.js
 tests/workbench.test.js
+tests/improvements.test.js
