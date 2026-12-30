@@ -110,7 +110,10 @@ test('SC9 no raw PBOT/crash row files ship in the repo (licensing)', () => {
 });
 
 test('SC10 index.html contains no external origins', () => {
-  const urls = [...html.matchAll(/https?:\/\/[a-z0-9.-]+/gi)].map((m) => m[0]);
+  // Meta tag content values (og:url etc.) are data, not resource loads, so they are stripped before the URL check
+  // (wave dec30: OG/Twitter tags added for shareability). Resource-loading attributes (src, href) are still checked.
+  const stripped = html.replace(/(<meta\b[^>]*?)\scontent="[^"]*"/gi, '$1');
+  const urls = [...stripped.matchAll(/https?:\/\/[a-z0-9.-]+/gi)].map((m) => m[0]);
   assert.deepEqual(urls, [], `unexpected external URLs: ${urls.join(', ')}`);
 });
 

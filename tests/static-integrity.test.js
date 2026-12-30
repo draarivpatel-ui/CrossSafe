@@ -116,3 +116,47 @@ test('dark mode: hardcoded white text on variable backgrounds is overridden', ()
 test('head: meta description is present for link shareability', () => {
   assert.match(html, /<meta\s+name="description"\s+content="[^"]{40,}"/, 'index.html has no meta description');
 });
+
+test('head: OpenGraph tags are present for link unfurl shareability', () => {
+  for (const prop of ['og:title', 'og:description', 'og:url', 'og:type', 'og:site_name']) {
+    assert.match(html, new RegExp(`<meta\\s+property="${prop.replace(':', '\\:')}"\\s+content="[^"]+"`), `index.html has no ${prop} meta tag`);
+  }
+  assert.match(html, /<meta\s+property="og:url"\s+content="https:\/\/aariv\.xyz\/CrossSafe\/"/, 'og:url must be the live URL');
+  assert.match(html, /<meta\s+property="og:type"\s+content="website"/, 'og:type must be website');
+});
+
+test('head: Twitter Card tags are present for link unfurl shareability', () => {
+  for (const name of ['twitter:card', 'twitter:title', 'twitter:description']) {
+    assert.match(html, new RegExp(`<meta\\s+name="${name.replace(':', '\\:')}"\\s+content="[^"]+"`), `index.html has no ${name} meta tag`);
+  }
+  assert.match(html, /<meta\s+name="twitter:card"\s+content="summary"/, 'twitter:card must be summary (no raster image ships)');
+});
+
+test('evidence: docs/evidence.md is a filled evidence base, not an empty template', () => {
+  const ev = read('docs/evidence.md');
+  assert.ok(ev.length >= 2000, `docs/evidence.md is only ${ev.length} bytes; expected a substantive evidence base`);
+  for (const heading of ['## What I saw', '## Who I talked to', '## Data']) {
+    assert.ok(ev.includes(heading), `docs/evidence.md is missing the "${heading}" section`);
+  }
+  // The three template headers must each carry content below them, not sit empty.
+  const sections = ev.split(/^## /m).slice(1);
+  for (const s of sections) {
+    const body = s.split('\n').slice(1).join('\n').trim();
+    assert.ok(body.length >= 200, `docs/evidence.md section "${s.split('\n')[0]}" has only ${body.length} chars of body`);
+  }
+});
+
+test('data: data/raw/languages.json carries real non-zero Census estimates', () => {
+  const lang = JSON.parse(read('data/raw/languages.json'));
+  const geo = lang.data && lang.data['05000US41051'];
+  assert.ok(geo, 'languages.json has no 05000US41051 geography');
+  const table = geo.C16001 || geo.B16001;
+  assert.ok(table, 'languages.json has no C16001 or B16001 table');
+  const est = table.estimate || {};
+  const values = Object.values(est);
+  assert.ok(values.length > 0, 'languages.json has no estimate values');
+  const nonZero = values.filter((v) => typeof v === 'number' && v > 0);
+  assert.ok(nonZero.length > 0, 'languages.json estimates are all zero (the fetch returned an empty table)');
+  const total = est.C16001001 || est.B16001001;
+  assert.ok(typeof total === 'number' && total > 100000, `languages.json total population ${total} is implausibly low for a county`);
+});

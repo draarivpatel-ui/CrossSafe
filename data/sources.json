@@ -37,8 +37,8 @@
       "p2_met": true
     },
     "data/raw/languages.json": {
-      "source_url": "https://api.censusreporter.org/1.0/data/show/latest?table_ids=B16001&geo_ids=05000US41051",
-      "fetched_at": "2026-12-28T20:00:00Z",
+      "source_url": "https://api.censusreporter.org/1.0/data/show/latest?table_ids=C16001&geo_ids=05000US41051",
+      "fetched_at": "2026-12-30T00:00:00Z",
       "licence": "LicenseRef-ACS-public",
       "data_as_of": "ACS 2024 1-year"
     },

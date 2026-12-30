@@ -1,7 +1,7 @@
 'use strict';
 // Public-domain / public sources that ARE committed (data-manifest #7, #8):
 //   NCES EDGE school locations -> data/raw/schools.json   (US federal, public domain)
-//   Census Reporter ACS B16001 (Multnomah County) -> data/raw/languages.json
+//   Census Reporter ACS C16001 (Multnomah County) -> data/raw/languages.json
 // Usage: node scripts/fetch-public.js [schools|languages ...]   (default: both)
 const fs = require('fs');
 const path = require('path');
@@ -20,10 +20,12 @@ const SOURCES = {
   },
   languages: {
     file: 'data/raw/languages.json',
-    url: 'https://api.censusreporter.org/1.0/data/show/latest?table_ids=B16001&geo_ids=05000US41051',
+    url: 'https://api.censusreporter.org/1.0/data/show/latest?table_ids=C16001&geo_ids=05000US41051',
     licence: 'LicenseRef-ACS-public',
     check: (d) => {
-      if (!d.tables || !d.tables.B16001 || !d.data || !d.data['05000US41051']) throw new Error('languages: B16001 / 05000US41051 missing');
+      if (!d.tables || !d.tables.C16001 || !d.data || !d.data['05000US41051']) throw new Error('languages: C16001 / 05000US41051 missing');
+      const est = d.data['05000US41051'].C16001 && d.data['05000US41051'].C16001.estimate;
+      if (!est || !est.C16001001 || est.C16001001 <= 0) throw new Error('languages: C16001 total population estimate is zero or missing (the detailed B16001 table is not served for this geography; C16001 is the collapsed table that is)');
       return { data_as_of: (d.release && d.release.name) || undefined };
     },
   },

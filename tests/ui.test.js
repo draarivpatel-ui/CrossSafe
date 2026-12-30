@@ -51,8 +51,13 @@ test('U1 served index.html: shell the browser checks read (labels, disabled rout
   assert.equal(btn.textContent, dict('en').LANG_TOGGLE_TO_ES);
   assert.equal(d.getElementById('lang-note').hidden, true);
   // no outside host anywhere in the shell or the UI scripts; since the map commit (wave 184) js/map.js is the one file
-  // that may name outside URLs, and only the allow-listed ones (U7)
-  for (const f of ['index.html', 'js/app.js', 'js/render.js', 'js/report.js', 'js/i18n.js', 'js/letter.js', 'css/app.css']) assert.doesNotMatch(read(f), /https?:\/\/|\/\/[a-z0-9.-]+\.[a-z]{2,}\//i, `${f} names an outside URL`);
+  // that may name outside URLs, and only the allow-listed ones (U7). Meta tag content values (og:url etc.) are data,
+  // not resource loads, so they are stripped before the URL check (wave dec30: OG/Twitter tags added for shareability).
+  for (const f of ['index.html', 'js/app.js', 'js/render.js', 'js/report.js', 'js/i18n.js', 'js/letter.js', 'css/app.css']) {
+    let text = read(f);
+    if (f === 'index.html') text = text.replace(/(<meta\b[^>]*?)\scontent="[^"]*"/gi, '$1');
+    assert.doesNotMatch(text, /https?:\/\/|\/\/[a-z0-9.-]+\.[a-z]{2,}\//i, `${f} names an outside URL`);
+  }
   // the map region + hint in the served markup (a11y-test-spec 'Map setup, one block'), English from en.json
   const map = d.getElementById('map');
   assert.equal(map.getAttribute('role'), 'region');
