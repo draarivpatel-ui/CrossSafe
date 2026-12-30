@@ -89,7 +89,7 @@ Several weights are judgment calls, not published values (crosssafe-spec.md "Wei
 
 ## Tests
 
-Unit tests use Node's built-in test runner (`npm test`); they read the committed `data/` files only and make no network calls. The suite runs 531 tests across 27 files: 531 pass, 0 fail (verified on the committed files; `python3 scripts/check-data.py` also reports 0 errors). The test suite covers geometry helpers, sidewalk gap detection, crossing coverage, risk scoring, route reporting, reference sample reproducibility, internationalization, UI rendering, the AASHTO/MUTCD engineering models, the FHWA CMF combiner, SHA-256 signing, URL-hash bookmarking, and the in-page self-test suite.
+Unit tests use Node's built-in test runner (`npm test`); they read the committed `data/` files only and make no network calls. The suite runs 548 tests across 28 files: 548 pass, 0 fail (verified on the committed files; `python3 scripts/check-data.py` also reports 0 errors). The test suite covers geometry helpers, sidewalk gap detection, crossing coverage, risk scoring, route reporting, reference sample reproducibility, internationalization, UI rendering, the AASHTO/MUTCD engineering models, the FHWA CMF combiner, SHA-256 signing, URL-hash bookmarking, and the in-page self-test suite.
 
 ## Libraries and APIs
 

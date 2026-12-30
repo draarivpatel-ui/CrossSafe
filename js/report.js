@@ -79,7 +79,7 @@ function buildReport(snap, j, id, rri) {
     .filter((p) => (p.kind === 'stretch' ? p.G >= 0.6 : p.Q >= 0.7))
     .map((p) => (p.kind === 'stretch'
       ? { osm_id: `way/${p.way}`, kind: 'stretch', side: p.side, length_m: p.length_m, points: p.A, text: p.finding, flags: p.flags, at: p.at }
-      : { osm_id: p.node != null ? `node/${p.node}` : `way/${p.way}`, kind: 'crossing', points: p.K, street: p.street, text: p.text, flags: p.flags, at: p.at }));
+      : { osm_id: p.node != null ? `node/${p.node}` : `way/${p.way}`, kind: 'crossing', points: p.K, street: p.street, text: p.text, flags: p.flags, at: p.at, speed_mph: p.speed_mph, lanes_total: p.lanes_total }));
   const findings = dedupe(raw)
     .sort((a, b) => b.points - a.points || (a.fid < b.fid ? -1 : a.fid > b.fid ? 1 : 0));
   const gaps = routeGaps(route, snap);

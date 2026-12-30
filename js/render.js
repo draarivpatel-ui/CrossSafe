@@ -200,6 +200,36 @@ function addShowOnMap(doc, dicts, lang, names) {
   });
 }
 
+// Visual risk score bar (decision-first clarity): a horizontal 0-100 bar with color zones
+// (green 0-33 lower risk, yellow 34-66 typical, red 67-100 higher risk), a marker at the route's
+// score, and a reference tick at 50 (median reference route). Hidden when rep.score is null
+// (reference gate off). role="img" with an aria-label so screen readers get the same information.
+// English-only like the summary it sits under; tagged lang="en" in a Spanish page.
+function scoreBar(doc, rep, lang) {
+  const old = doc.getElementById('score-bar');
+  if (old) old.remove();
+  if (rep.score == null) return;
+  const en = lang === 'en' ? {} : { lang: 'en' };
+  const score = Math.max(0, Math.min(100, rep.score));
+  const zone = score <= 33 ? 'lower risk' : score <= 66 ? 'typical' : 'higher risk';
+  const bar = el(doc, 'div', Object.assign({ id: 'score-bar', role: 'img',
+    'aria-label': `Risk score ${score} of 100 on a scale where 50 is the median reference route: ${zone}.` }, en));
+  const track = el(doc, 'div', { class: 'score-bar-track' });
+  track.appendChild(el(doc, 'div', { class: 'score-bar-zone score-bar-zone-low', style: 'width:33%' }));
+  track.appendChild(el(doc, 'div', { class: 'score-bar-zone score-bar-zone-mid', style: 'width:34%' }));
+  track.appendChild(el(doc, 'div', { class: 'score-bar-zone score-bar-zone-high', style: 'width:33%' }));
+  track.appendChild(el(doc, 'div', { class: 'score-bar-ref', style: 'left:50%' }));
+  track.appendChild(el(doc, 'div', { class: 'score-bar-marker', style: `left:${score}%` }));
+  bar.appendChild(track);
+  const labels = el(doc, 'div', { class: 'score-bar-labels' });
+  labels.appendChild(el(doc, 'span', { class: 'score-bar-label score-bar-label-low' }, '0 lower'));
+  labels.appendChild(el(doc, 'span', { class: 'score-bar-label score-bar-label-ref' }, '50 median'));
+  labels.appendChild(el(doc, 'span', { class: 'score-bar-label score-bar-label-high' }, '100 higher'));
+  bar.appendChild(labels);
+  const summary = doc.getElementById('summary');
+  if (summary && summary.parentNode) summary.parentNode.insertBefore(bar, summary.nextSibling);
+}
+
 // Route card + findings into section#results (the polite live region that is already in the served markup).
 // route = { stem, meta }; rep = buildReport(...) for it; ways = Map(way id -> way); modeSummary = rri.modes[mode].
 function renderRoute(doc, dict, lang, route, rep, ways, modeSummary) {
@@ -220,6 +250,7 @@ function renderRoute(doc, dict, lang, route, rep, ways, modeSummary) {
   const en = lang === 'en' ? {} : { lang: 'en' };
   for (const e of [summary, list]) { if (lang === 'en') e.removeAttribute('lang'); else e.setAttribute('lang', 'en'); }
   summary.textContent = summaryText(rep, modeSummary);
+  scoreBar(doc, rep, lang);
   for (const f of rep.list) {
     const street = streetOf(f, ways);
     const li = el(doc, 'li', { class: 'finding', 'data-osm-id': f.osm_id, 'data-finding-id': f.fid });
@@ -231,6 +262,16 @@ function renderRoute(doc, dict, lang, route, rep, ways, modeSummary) {
       const chips = el(doc, 'ul', Object.assign({ class: 'chips' }, en));
       for (const fl of f.flags) chips.appendChild(el(doc, 'li', { class: 'chip' }, fl));
       li.appendChild(chips);
+    }
+    // Finding-to-workbench deep link: crossing findings carry speed_mph and lanes_total from
+    // scorePoint(), so the button can pre-fill the countermeasure workbench with this crossing's
+    // real scored parameters instead of asking the reader to re-type them by hand.
+    if (f.kind === 'crossing' && f.speed_mph != null && f.lanes_total != null) {
+      const widthFt = Math.max(8, Math.min(120, Math.round(f.lanes_total * 12)));
+      const btn = el(doc, 'button', Object.assign({ type: 'button', class: 'engineer-crossing',
+        'data-speed-mph': String(f.speed_mph), 'data-width-ft': String(widthFt) }, en),
+        'Engineer countermeasures');
+      li.appendChild(btn);
     }
     list.appendChild(li);
   }
@@ -294,6 +335,8 @@ function clearRoute(doc) {
   for (const id of ['route-heading', 'summary', 'findings']) clear(doc.getElementById(id));
   const note = doc.getElementById('route-note');
   note.textContent = ''; note.hidden = true;
+  const bar = doc.getElementById('score-bar');
+  if (bar) bar.remove();
 }
 
-module.exports = { SCHOOL, DEMO_SCHOOLS, demoRouteStem, setText, whereOf, renderLang, crashLine, renderMapLabels, addShowOnMap, dataDate, dataLine, streetOf, reasonOf, summaryText, renderControls, renderStatus, renderRoute, renderJudgePending, renderJudgeProof, clearRoute };
+module.exports = { SCHOOL, DEMO_SCHOOLS, demoRouteStem, setText, whereOf, renderLang, crashLine, renderMapLabels, addShowOnMap, dataDate, dataLine, streetOf, reasonOf, summaryText, scoreBar, renderControls, renderStatus, renderRoute, renderJudgePending, renderJudgeProof, clearRoute };

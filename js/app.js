@@ -343,6 +343,24 @@
     syncHash();
     const crossStatus = (m) => WB.setStatus(document, m);
     function repaintCross() { cross = WB.readControls(document); WB.update(document, cross); syncHash(); }
+    // Finding-to-workbench deep link: a crossing finding's "Engineer countermeasures" button
+    // pre-fills the workbench with that crossing's real scored speed and width, scrolls to the
+    // workbench, and updates the URL hash so the analysis is bookmarkable.
+    document.getElementById('findings').addEventListener('click', (ev) => {
+      const b = ev.target.closest && ev.target.closest('button.engineer-crossing');
+      if (!b) return;
+      try {
+        const speedMph = Number(b.getAttribute('data-speed-mph'));
+        const widthFt = Number(b.getAttribute('data-width-ft'));
+        if (!Number.isFinite(speedMph) || !Number.isFinite(widthFt)) return;
+        cross = Object.assign({}, cross, { speed_mph: speedMph, width_ft: widthFt });
+        WB.writeControls(document, cross);
+        WB.update(document, cross);
+        syncHash();
+        document.getElementById('cross').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        crossStatus(`Workbench pre-filled from this crossing: ${speedMph} mph approach speed, ${widthFt} ft crossing width. Adjust any input or pick countermeasures.`);
+      } catch (e) { fail(e); }
+    });
     document.getElementById('cx-controls').addEventListener('input', () => { try { repaintCross(); } catch (e) { fail(e); } });
     document.getElementById('cx-controls').addEventListener('change', () => { try { repaintCross(); } catch (e) { fail(e); } });
     document.getElementById('cx-measures').addEventListener('change', () => { try { repaintCross(); } catch (e) { fail(e); } });

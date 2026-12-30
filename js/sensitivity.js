@@ -74,7 +74,7 @@ function capture(snap, route, mode) {
       return { kind: 'stretch', way: p.way, side: p.side, at: p.at, length_m: p.length_m, L: recs[i].L, G: r.G, unknown: !!r.unknown, cls: wayClass(snap, p.way), C: r.C, flags: p.flags, finding: p.finding, A0: p.A, ...common };
     }
     if (r.way !== p.way) throw new Error(`capture: crossing ${i} way ${r.way} != ${p.way}`);
-    return { kind: 'crossing', way: p.way, node: p.node, at: p.at, Q: r.Q, cmf: r.cmf, N: r.N, T: r.T, tUnknown: r.station == null, flags: p.flags, street: p.street, text: p.text, K0: p.K, ...common };
+    return { kind: 'crossing', way: p.way, node: p.node, at: p.at, Q: r.Q, cmf: r.cmf, N: r.N, T: r.T, tUnknown: r.station == null, flags: p.flags, street: p.street, text: p.text, K0: p.K, speed_mph: r.speed_mph, lanes_total: r.lanes_total, ...common };
   });
   return { mode, route_m: out.route_m, rri0: out.rri, pieces };
 }
@@ -110,7 +110,7 @@ function findings(c, w) {
     .filter((p) => (p.kind === 'stretch' ? p.G >= 0.6 : p.Q >= 0.7))
     .map((p) => (p.kind === 'stretch'
       ? { osm_id: `way/${p.way}`, kind: 'stretch', side: p.side, length_m: p.length_m, points: pts(p, w), text: p.finding, flags: p.flags, at: p.at }
-      : { osm_id: p.node != null ? `node/${p.node}` : `way/${p.way}`, kind: 'crossing', points: pts(p, w), street: p.street, text: p.text, flags: p.flags, at: p.at }));
+      : { osm_id: p.node != null ? `node/${p.node}` : `way/${p.way}`, kind: 'crossing', points: pts(p, w), street: p.street, text: p.text, flags: p.flags, at: p.at, speed_mph: p.speed_mph, lanes_total: p.lanes_total }));
   return dedupe(raw).sort((a, b) => b.points - a.points || (a.fid < b.fid ? -1 : a.fid > b.fid ? 1 : 0));
 }
 

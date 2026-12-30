@@ -353,6 +353,99 @@ select:disabled {
   color: var(--ink);
 }
 
+/* Visual risk score bar (decision-first clarity): 0-100 horizontal bar with color zones,
+   a marker at the route's score, and a reference tick at 50 (median reference route). */
+#score-bar {
+  margin: 0.5rem 0 0.25rem;
+}
+
+.score-bar-track {
+  position: relative;
+  display: flex;
+  height: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.score-bar-zone {
+  height: 100%;
+}
+
+.score-bar-zone-low {
+  background: #DCFCE7;
+}
+
+.score-bar-zone-mid {
+  background: #FEF9C3;
+}
+
+.score-bar-zone-high {
+  background: #FEE2E2;
+}
+
+.score-bar-ref {
+  position: absolute;
+  top: -2px;
+  bottom: -2px;
+  width: 2px;
+  background: var(--ink);
+  transform: translateX(-1px);
+}
+
+.score-bar-marker {
+  position: absolute;
+  top: -4px;
+  bottom: -4px;
+  width: 4px;
+  background: var(--accent);
+  border-radius: 2px;
+  transform: translateX(-2px);
+  box-shadow: 0 0 0 1px var(--surface);
+}
+
+.score-bar-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.75rem;
+  color: var(--muted);
+  margin-top: 0.15rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.score-bar-label-ref {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* Finding-to-workbench deep link button on crossing findings. */
+.engineer-crossing {
+  font: inherit;
+  font-weight: 600;
+  font-size: 0.82rem;
+  min-height: 44px;
+  margin-top: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent-wash);
+  color: var(--accent);
+  cursor: pointer;
+}
+
+.engineer-crossing:hover, .engineer-crossing:focus-visible {
+  background: var(--accent);
+  color: var(--surface);
+}
+
+@media (prefers-color-scheme: dark) {
+  .score-bar-zone-low { background: #14532D; }
+  .score-bar-zone-mid { background: #713F12; }
+  .score-bar-zone-high { background: #7F1D1D; }
+  .engineer-crossing { color: var(--accent); }
+  .engineer-crossing:hover, .engineer-crossing:focus-visible { color: var(--ground); }
+}
+
 #lang {
   font: inherit;
   font-weight: 600;
@@ -1170,6 +1263,113 @@ input[type="number"] {
 
   #map .leaflet-control-attribution a {
     color: var(--accent);
+  }
+}
+
+@media (max-width: 720px) {
+  main {
+    padding: 1rem 0.75rem 2rem;
+  }
+
+  h1 {
+    font-size: 1.45rem;
+  }
+
+  .pickers {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .pickers .field {
+    flex: 1 1 auto;
+  }
+
+  #map {
+    height: 260px;
+    max-height: 50vh;
+  }
+
+  .cross-controls {
+    grid-template-columns: 1fr;
+  }
+
+  .cross-measures {
+    grid-template-columns: 1fr;
+  }
+
+  .telemetry-strip {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem;
+  }
+
+  .judge-demo-panel {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  #judge-demo {
+    width: 100%;
+  }
+
+  .verify-actions {
+    flex-direction: column;
+  }
+
+  .verify-actions button {
+    width: 100%;
+  }
+}
+
+@media (max-width: 480px) {
+  main {
+    padding: 0.75rem 0.5rem 1.5rem;
+  }
+
+  h1 {
+    font-size: 1.3rem;
+  }
+
+  h2 {
+    font-size: 1.1rem;
+  }
+
+  #map {
+    height: 220px;
+    max-height: 45vh;
+  }
+
+  .cross-actions {
+    flex-direction: column;
+  }
+
+  .cross-actions button {
+    width: 100%;
+  }
+
+  .finding {
+    padding: 0.5rem 0.6rem;
+  }
+
+  #letter {
+    padding: 0.5rem;
+  }
+
+  #letter-foot {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  #letter-qr {
+    margin-top: 0.5rem;
+  }
+
+  .cx-table {
+    font-size: 0.82rem;
+  }
+
+  .cx-table th, .cx-table td {
+    padding: 0.3rem 0.4rem;
   }
 }
 

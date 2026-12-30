@@ -190,7 +190,7 @@ function scoreRoute(snap, route, opts = {}) {
     const r = S.scoreAtGrade(snap, ev.way, ev.at, { mode, aadt: opts.aadt, hin: opts.hin, crashes: opts.crashes });
     rawK += r.K;
     if (r.flags.some((f) => UNKNOWN_FLAG.test(f))) unknown_c += 1;
-    pieces.push({ kind: 'crossing', way: ev.way, node: r.node, at: [Math.round(ev.at[0] * 1e6) / 1e6, Math.round(ev.at[1] * 1e6) / 1e6], Q: r.Q, N: r.N, T: r.T, V: r.V, M: r.M, K: r.K, flags: r.flags, street: r.street, text: r.text });
+    pieces.push({ kind: 'crossing', way: ev.way, node: r.node, at: [Math.round(ev.at[0] * 1e6) / 1e6, Math.round(ev.at[1] * 1e6) / 1e6], Q: r.Q, N: r.N, T: r.T, V: r.V, M: r.M, K: r.K, flags: r.flags, street: r.street, text: r.text, speed_mph: r.speed_mph, lanes_total: r.lanes_total });
   }
   const route_m = st.total_m;
   const raw = rawA + rawK;
